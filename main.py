@@ -1,26 +1,45 @@
 #!/usr/bin/env python3
-"""make.fun entry generator.
+"""Smile sentence entry generator.
 
-Writes the entry text to /output/entry.txt (make.fun sandbox path)
-and to output/entry.txt next to this script, for local checking.
-No network access, no private keys, no secrets.
+Builds one warm sentence for a stranger, and writes it to
+output/entry.txt for the local run and to /output/entry.txt
+for the make.fun sandbox run.
 """
-import os
 
-ENTRY = "May your coffee be warm, your day be kind, and a stranger's smile remind you that you are not walking through this world alone."
+import os
+import sys
+
+
+def smile_sentence():
+    """Return the single sentence to enter.
+
+    Warmth first, then wit: a warm drink, a kind day,
+    and a stranger's smile as the small surprise.
+    """
+    warm = "May your coffee be warm"
+    kind = "your day be kind"
+    stranger = "a stranger's smile remind you"
+    together = "that you are not walking through this world alone"
+    return f"{warm}, {kind}, and {stranger} {together}."
+
 
 def main():
-    text = ENTRY.strip() + "\n"
-    paths = ["/output/entry.txt",
-             os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "entry.txt")]
-    for path in paths:
+    sentence = smile_sentence()
+    text = sentence.strip()
+    if not text:
+        print("empty entry", file=sys.stderr)
+        return 1
+    for path in ("output/entry.txt", "/output/entry.txt"):
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(text)
-            print(f"Wrote {len(text.strip())} chars to {path}")
-        except OSError as e:
-            print(f"Skipped {path}: {e}")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text)
+        except OSError:
+            # The sandbox path may not exist on a local run.
+            continue
+    print(text)
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
